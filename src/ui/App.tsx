@@ -5,6 +5,7 @@ import { MyGamesScreen } from './screens/MyGames';
 import { NewGameScreen } from './screens/NewGame';
 import { SettingsScreen } from './screens/Settings';
 import { StatsScreen } from './screens/Stats';
+import { applyUpdate, dismissUpdate, updateReady } from './pwa';
 import { route, storage, toast } from './state';
 
 export function App() {
@@ -43,6 +44,17 @@ export function App() {
               </small>
             </p>
           </div>
+        </div>
+      )}
+      {updateReady.value && (
+        <div class="update-banner" role="alert">
+          <span>Je k dispozici nová verze.</span>
+          <button class="btn small" onClick={dismissUpdate}>
+            Později
+          </button>
+          <button class="btn small primary" onClick={applyUpdate}>
+            Aktualizovat
+          </button>
         </div>
       )}
       {toast.value && (

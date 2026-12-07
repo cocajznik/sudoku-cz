@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { App } from './ui/App';
+import { initPwa } from './ui/pwa';
 import { initState } from './ui/state';
 import './ui/styles/base.css';
 import './ui/styles/board.css';
@@ -9,7 +10,11 @@ import './ui/styles/screens.css';
 // neblokujeme – je to důležitá funkce přístupnosti.
 
 render(<App />, document.getElementById('app')!);
-initState().catch((e) => {
-  console.error(e);
-  document.getElementById('app')!.textContent = 'Aplikaci se nepodařilo spustit.';
-});
+initState()
+  .then(() => initPwa())
+  .catch((e) => {
+    console.error(e);
+    if (!document.querySelector('#app .screen')) {
+      document.getElementById('app')!.textContent = 'Aplikaci se nepodařilo spustit.';
+    }
+  });
