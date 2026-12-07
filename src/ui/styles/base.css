@@ -1,0 +1,663 @@
+/* ——— Barvy a rozměry (světlý režim) ——— */
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e9e9ef;
+  --text: #000000;
+  --text-2: rgba(60, 60, 67, 0.62);
+  --text-3: rgba(60, 60, 67, 0.36);
+  --separator: rgba(60, 60, 67, 0.2);
+  --accent: #007aff;
+  --accent-text: #0062cc;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --red: #ff3b30;
+  --red-text: #d70015;
+  --red-soft: rgba(255, 59, 48, 0.14);
+  --green: #34c759;
+  --orange: #ff9500;
+  --orange-soft: rgba(255, 149, 0, 0.16);
+  --overlay: rgba(0, 0, 0, 0.32);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+
+  --line-thick: #1c1c1e;
+  --line-thin: #c6c6cc;
+  --cell-bg: #ffffff;
+  --cell-peer: #eaf2ff;
+  --cell-same: #c9defc;
+  --cell-sel: #a6c8fb;
+  --given: #000000;
+  --user: #0a5fd6;
+  --note: #6b6b72;
+  --hint-focus: rgba(255, 204, 0, 0.28);
+  --hint-target: rgba(52, 199, 89, 0.38);
+  --cage-line: rgba(28, 28, 30, 0.55);
+  --cage-0: #fffaf0;
+  --cage-1: #f1f8ff;
+  --cage-2: #f6fbf0;
+  --cage-3: #fdf3f8;
+  --cage-4: #f5f3ff;
+
+  --radius: 12px;
+  --pad: 16px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  color-scheme: light;
+}
+
+/* ——— Tmavý režim: podle systému, nebo ručně ——— */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --text: #ffffff;
+    --text-2: rgba(235, 235, 245, 0.62);
+    --text-3: rgba(235, 235, 245, 0.32);
+    --separator: rgba(84, 84, 88, 0.6);
+    --accent: #0a84ff;
+    --accent-text: #4aa3ff;
+    --accent-soft: rgba(10, 132, 255, 0.2);
+    --red: #ff453a;
+    --red-text: #ff6961;
+    --red-soft: rgba(255, 69, 58, 0.22);
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.2);
+    --overlay: rgba(0, 0, 0, 0.55);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    --line-thick: #9a9aa1;
+    --line-thin: #3a3a3c;
+    --cell-bg: #1c1c1e;
+    --cell-peer: #1f2a3a;
+    --cell-same: #22406b;
+    --cell-sel: #2f5c9a;
+    --given: #ffffff;
+    --user: #64b0ff;
+    --note: #a1a1a8;
+    --hint-focus: rgba(255, 214, 10, 0.2);
+    --hint-target: rgba(48, 209, 88, 0.34);
+    --cage-line: rgba(235, 235, 245, 0.55);
+    --cage-0: #232320;
+    --cage-1: #1d2330;
+    --cage-2: #1f2a20;
+    --cage-3: #2c1f27;
+    --cage-4: #25223a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --text: #ffffff;
+  --text-2: rgba(235, 235, 245, 0.62);
+  --text-3: rgba(235, 235, 245, 0.32);
+  --separator: rgba(84, 84, 88, 0.6);
+  --accent: #0a84ff;
+  --accent-text: #4aa3ff;
+  --accent-soft: rgba(10, 132, 255, 0.2);
+  --red: #ff453a;
+  --red-text: #ff6961;
+  --red-soft: rgba(255, 69, 58, 0.22);
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --orange-soft: rgba(255, 159, 10, 0.2);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --line-thick: #9a9aa1;
+  --line-thin: #3a3a3c;
+  --cell-bg: #1c1c1e;
+  --cell-peer: #1f2a3a;
+  --cell-same: #22406b;
+  --cell-sel: #2f5c9a;
+  --given: #ffffff;
+  --user: #64b0ff;
+  --note: #a1a1a8;
+  --hint-focus: rgba(255, 214, 10, 0.2);
+  --hint-target: rgba(48, 209, 88, 0.34);
+  --cage-line: rgba(235, 235, 245, 0.55);
+  --cage-0: #232320;
+  --cage-1: #1d2330;
+  --cage-2: #1f2a20;
+  --cage-3: #2c1f27;
+  --cage-4: #25223a;
+  color-scheme: dark;
+}
+
+/* ——— Základ ——— */
+/* -apple-system-body respektuje velikost písma nastavenou v iOS (Dynamic Type). */
+html {
+  font: -apple-system-body;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports not (font: -apple-system-body) {
+  html {
+    font-size: 17px;
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  overscroll-behavior: none;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  /* bez dvojklepového zoomu a nechtěného označování textu */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+#app {
+  height: 100%;
+  min-height: 100dvh;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.muted {
+  color: var(--text-2);
+}
+.icon {
+  flex: none;
+  display: block;
+}
+
+/* ——— Obrazovky a navigace ——— */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: var(--safe-t) var(--safe-r) 0 var(--safe-l);
+  overflow: hidden;
+}
+.screen.loading {
+  background: var(--bg);
+}
+.nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 8px;
+}
+.nav.large {
+  padding: 8px var(--pad) 4px;
+  min-height: 64px;
+}
+.nav.large h1 {
+  flex: 1;
+  font-size: 2.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px 0 2px;
+  color: var(--accent);
+  font-size: 1.05rem;
+  border-radius: 10px;
+}
+.nav-spacer {
+  min-width: 72px;
+}
+.nav-actions {
+  display: flex;
+  gap: 4px;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 22px;
+  color: var(--accent);
+}
+.icon-btn.danger {
+  color: var(--red);
+}
+.icon-btn:active,
+.nav-back:active {
+  opacity: 0.5;
+}
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px var(--pad) calc(24px + var(--safe-b));
+}
+.scroll > * + * {
+  margin-top: 20px;
+}
+
+/* ——— Tlačítka ——— */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-weight: 600;
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease;
+}
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.big {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.1rem;
+}
+.btn:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+/* ——— Karty a řádky (inset grouped list) ——— */
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  margin: 0 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .count {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 0 8px;
+  text-transform: none;
+}
+.section-footer {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  margin: 8px 4px 0;
+}
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.row,
+.row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  text-align: left;
+}
+.row + .row,
+.row + .row-link,
+.row-link + .row,
+.row-link + .row-link,
+.card > * + * {
+  border-top: 0.5px solid var(--separator);
+}
+.row.column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.row-link:active {
+  background: var(--surface-2);
+}
+.row-link .muted {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.row-link.danger {
+  color: var(--red);
+  justify-content: center;
+}
+.row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-text small {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+/* Přepínač ve stylu iOS */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+.switch:checked {
+  background: var(--green);
+  box-shadow: none;
+}
+.switch:checked::after {
+  transform: translateX(20px);
+}
+
+/* Segmentový přepínač */
+.segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.segmented button {
+  flex: 1;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.segmented.small button {
+  min-height: 36px;
+  font-size: 0.9rem;
+}
+.segmented button.on {
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+:root[data-theme='dark'] .segmented button.on {
+  background: #636366;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .segmented button.on {
+    background: #636366;
+  }
+}
+
+/* ——— Překryvné vrstvy ——— */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+  background: var(--overlay);
+  animation: fade-in 0.18s ease;
+}
+.alert {
+  width: min(300px, 100%);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  text-align: center;
+  animation: pop-in 0.2s ease;
+}
+.alert-body {
+  padding: 20px 16px 16px;
+}
+.alert-body h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.alert-text {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.alert-actions {
+  display: flex;
+  border-top: 0.5px solid var(--separator);
+}
+.alert-actions.stacked {
+  flex-direction: column;
+}
+.alert-btn {
+  flex: 1;
+  min-height: 46px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.alert-actions:not(.stacked) .alert-btn + .alert-btn {
+  border-left: 0.5px solid var(--separator);
+}
+.alert-actions.stacked .alert-btn + .alert-btn {
+  border-top: 0.5px solid var(--separator);
+}
+.alert-btn.cancel {
+  font-weight: 600;
+}
+.alert-btn.destructive {
+  color: var(--red);
+}
+.alert-btn:active {
+  background: var(--surface-2);
+}
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(24px + var(--safe-b));
+  transform: translateX(-50%);
+  max-width: min(90vw, 420px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(30, 30, 32, 0.92);
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.25s ease;
+}
+
+.generating .gen-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.gen-card small {
+  color: var(--text-2);
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--surface-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ——— Spodní panel (sheet) ——— */
+.sheet {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(560px, 100%);
+  max-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px calc(16px + var(--safe-b));
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: sheet-in 0.25s ease;
+}
+.overlay > .sheet {
+  position: absolute;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet-head h2 {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.sheet-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+.sheet-body {
+  overflow-y: auto;
+  margin: 8px 0 12px;
+  font-size: 0.95rem;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.sheet-body p + p {
+  margin-top: 8px;
+}
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sheet-actions .btn {
+  flex: 1 1 160px;
+}
+.hint-pre {
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.hint-pre summary {
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--accent-text);
+}
+.hint-pre ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.hint-pre li + li {
+  margin-top: 4px;
+}
+
+/* ——— Animace ——— */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

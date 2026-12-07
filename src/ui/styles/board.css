@@ -1,0 +1,579 @@
+/* ——— Herní obrazovka: rozložení ——— */
+.game-screen {
+  padding-bottom: var(--safe-b);
+}
+.game-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 2px 6px;
+}
+.game-header .nav-back {
+  min-width: 80px;
+}
+.game-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  min-width: 0;
+}
+.game-title strong {
+  font-size: 1.05rem;
+}
+.game-title span {
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.timer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.timer {
+  color: var(--text);
+  font-weight: 600;
+}
+.timer-btn:active {
+  background: var(--surface-2);
+}
+.game-status {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 8px 6px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.game-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px 8px;
+}
+.board-area {
+  flex: 1 1 auto;
+  min-height: 180px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.board-wrap {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+.controls {
+  flex: none;
+  container-type: inline-size;
+  container-name: controls;
+  width: 100%;
+  max-width: 640px;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.banner {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.banner.warn {
+  background: var(--orange-soft);
+}
+
+/* Nástroje */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.tool {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  color: var(--text-2);
+  transition:
+    transform 0.1s ease,
+    background 0.1s ease;
+}
+.tool-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--accent);
+}
+.tool.active .tool-icon {
+  background: var(--accent);
+  color: #fff;
+}
+.tool-badge {
+  position: absolute;
+  top: -6px;
+  right: -14px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.55rem;
+  font-weight: 700;
+}
+.tool.active .tool-badge {
+  background: var(--orange);
+  color: #fff;
+}
+.tool:disabled {
+  opacity: 0.35;
+}
+.tool:not(:disabled):active {
+  background: var(--surface-2);
+  transform: scale(0.92);
+}
+.tool-erase {
+  display: none;
+}
+
+/* Číselník: na úzkých displejích 5 + 4 (+ guma), aby tlačítka měla aspoň 44 pt */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.pad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  /* na vysokých displejích větší tlačítka místo prázdného místa */
+  min-height: clamp(52px, 8dvh, 76px);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: 0 1px 0 var(--separator);
+  transition:
+    transform 0.08s ease,
+    background 0.08s ease;
+}
+.pad-btn:active {
+  transform: scale(0.93);
+  background: var(--accent-soft);
+}
+.pad-digit {
+  font-size: clamp(1.6rem, 4dvh, 2.2rem);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pad-left {
+  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--text-2);
+}
+.pad-btn.done .pad-digit {
+  color: var(--text-3);
+}
+.pad-btn.current {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.pad.notes-mode .pad-btn {
+  color: var(--text-2);
+}
+.pad.notes-mode .pad-digit {
+  font-size: 1.3rem;
+}
+.pad-erase {
+  color: var(--text-2);
+}
+
+@container controls (min-width: 500px) {
+  .pad {
+    grid-template-columns: repeat(9, 1fr);
+  }
+  .pad-erase {
+    display: none;
+  }
+  .tool-erase {
+    display: flex;
+  }
+}
+
+/* Široké okno (iPad na šířku, iPhone na šířku, Stage Manager): ovládání vedle mřížky */
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) {
+  .game-main {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px 12px;
+  }
+  .board-area {
+    height: 100%;
+  }
+  .controls {
+    width: clamp(250px, 34vw, 380px);
+    max-width: none;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .pad {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .pad-btn {
+    min-height: clamp(44px, 11vh, 84px);
+  }
+  .pad-digit {
+    font-size: clamp(1.5rem, 5vh, 2.4rem);
+  }
+  .pad-erase {
+    display: none;
+  }
+  .tool-erase {
+    display: flex;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-height: 500px) {
+  .game-status {
+    display: none;
+  }
+  .tool {
+    min-height: 44px;
+  }
+  .tool-label {
+    display: none;
+  }
+}
+
+/* ——— Mřížka ——— */
+.board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--line-thick);
+  overflow: hidden;
+}
+.box {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line-thin);
+  min-width: 0;
+  min-height: 0;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--cell-bg);
+  color: var(--given);
+  font-size: 6.2cqw;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.12s ease;
+}
+.cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 2;
+}
+.cell .digit {
+  display: block;
+}
+.cell.given .digit {
+  font-weight: 600;
+}
+.cell.user .digit {
+  color: var(--user);
+  font-weight: 400;
+}
+
+/* klece (killer) – barva pod zvýrazněním */
+.cage-c0 {
+  background: var(--cage-0);
+}
+.cage-c1 {
+  background: var(--cage-1);
+}
+.cage-c2 {
+  background: var(--cage-2);
+}
+.cage-c3 {
+  background: var(--cage-3);
+}
+.cage-c4 {
+  background: var(--cage-4);
+}
+
+/* zvýraznění */
+.cell.peer {
+  background: var(--cell-peer);
+}
+.cell.same {
+  background: var(--cell-same);
+}
+.cell.sel {
+  background: var(--cell-sel);
+}
+.cell.conflict {
+  background: var(--red-soft);
+}
+.cell.wrong .digit {
+  color: var(--red-text);
+}
+.cell.wrong {
+  background: var(--red-soft);
+}
+.cell.hint-focus {
+  box-shadow: inset 0 0 0 100px var(--hint-focus);
+}
+.cell.hint-target {
+  box-shadow: inset 0 0 0 100px var(--hint-target);
+}
+
+/* poznámky */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+}
+.note {
+  display: grid;
+  place-items: center;
+  font-size: 2.15cqw;
+  font-weight: 500;
+  color: var(--note);
+}
+.note-hl {
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.note-elim {
+  color: var(--red-text);
+  text-decoration: line-through;
+}
+
+/* killer: čárkované obrysy klecí a součet v levém horním rohu */
+.board.killer .cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 0 dashed var(--cage-line);
+}
+.board.killer .cell.ct::before {
+  top: 7%;
+  border-top-width: 1.5px;
+}
+.board.killer .cell.cb::before {
+  bottom: 7%;
+  border-bottom-width: 1.5px;
+}
+.board.killer .cell.cl::before {
+  left: 7%;
+  border-left-width: 1.5px;
+}
+.board.killer .cell.cr::before {
+  right: 7%;
+  border-right-width: 1.5px;
+}
+.board.killer .cell:not(.ct)::before {
+  top: -1px;
+}
+.board.killer .cell:not(.cb)::before {
+  bottom: -1px;
+}
+.board.killer .cell:not(.cl)::before {
+  left: -1px;
+}
+.board.killer .cell:not(.cr)::before {
+  right: -1px;
+}
+.cage-sum {
+  position: absolute;
+  z-index: 1;
+  top: 2%;
+  left: 3%;
+  padding: 0 1px;
+  font-size: 2.3cqw;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  background: inherit;
+  border-radius: 2px;
+}
+.board.killer .notes {
+  padding: 18% 6% 4%;
+}
+.board.killer .note {
+  font-size: 1.95cqw;
+}
+
+/* odezva místo haptiky */
+.cell.flash .digit {
+  animation: digit-pop 0.22s ease;
+}
+.cell.flash-bad {
+  animation: cell-shake 0.32s ease;
+}
+@keyframes digit-pop {
+  from {
+    transform: scale(1.35);
+  }
+}
+@keyframes cell-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* pauza – mřížka skrytá */
+.board-hidden .digit,
+.board-hidden .notes,
+.board-hidden .cage-sum {
+  visibility: hidden;
+}
+.pause-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  font-weight: 600;
+}
+
+/* vítězství – vlna přes mřížku */
+.board.celebrate .cell {
+  animation: wave 0.7s ease both;
+}
+@keyframes wave {
+  40% {
+    background: var(--hint-target);
+    transform: scale(0.88);
+  }
+}
+.victory-overlay {
+  background: var(--overlay);
+}
+.victory {
+  width: min(360px, 100%);
+  padding: 28px 20px 20px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+  animation: pop-in 0.3s ease;
+}
+.victory-badge {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  animation: badge 0.6s ease 0.1s both;
+}
+@keyframes badge {
+  from {
+    transform: scale(0.3) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+.victory h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.victory-sub {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.victory-time {
+  margin: 14px 0 4px;
+  font-size: 2.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.victory-record {
+  color: var(--orange);
+  font-weight: 600;
+}
+.victory-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0;
+}
+.victory-stats div {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.victory-stats dt {
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.victory-stats dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.victory-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

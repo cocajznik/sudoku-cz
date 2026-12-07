@@ -1,0 +1,325 @@
+/* ——— Moje hry ——— */
+.list-screen .scroll {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.empty-text {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-2);
+  text-align: center;
+}
+.game-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.game-card {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.game-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px 10px 10px;
+  text-align: left;
+  color: var(--text-3);
+}
+.game-card-main:active {
+  background: var(--surface-2);
+}
+.game-card .icon-btn {
+  align-self: stretch;
+  border-radius: 0;
+  padding: 0 10px;
+}
+.mini-preview {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 6px;
+}
+.mp-bg {
+  fill: var(--cell-bg);
+}
+.mp-killer {
+  fill: var(--cage-1);
+}
+.mp-thin {
+  stroke: var(--line-thin);
+  stroke-width: 0.5;
+}
+.mp-thick {
+  stroke: var(--line-thick);
+  stroke-width: 1;
+}
+.mp-frame {
+  fill: none;
+  stroke: var(--line-thick);
+  stroke-width: 1.2;
+}
+.mini-preview text {
+  font-size: 7.5px;
+  text-anchor: middle;
+  font-family: inherit;
+}
+.mp-given {
+  fill: var(--given);
+  font-weight: 600;
+}
+.mp-user {
+  fill: var(--user);
+}
+.game-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+}
+.game-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kind-tag {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.kind-tag.killer {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+.progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.game-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Nová hra ——— */
+.hint-text {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  padding: 0 4px;
+}
+.level-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.level-list li + li {
+  border-top: 0.5px solid var(--separator);
+}
+.level {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  text-align: left;
+  color: var(--text-3);
+}
+.level:active {
+  background: var(--surface-2);
+}
+.level-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+.level-text small {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+.level-dots {
+  display: flex;
+  gap: 3px;
+}
+.level-dots i {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+.level-dots i.on {
+  background: var(--accent);
+}
+
+/* ——— Statistiky ——— */
+.stats-total {
+  padding: 0 4px;
+}
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+.stats-table th,
+.stats-table td {
+  padding: 10px 12px;
+  text-align: right;
+}
+.stats-table th:first-child {
+  text-align: left;
+}
+.stats-table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.stats-table tbody tr {
+  border-top: 0.5px solid var(--separator);
+}
+.stats-table tbody th {
+  font-weight: 500;
+}
+
+/* ——— Nastavení ——— */
+.about {
+  text-align: center;
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ——— Kalkulačka součtů ——— */
+.calc {
+  max-height: 85dvh;
+}
+.calc-inputs {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+}
+.calc-inputs label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+.stepper button:disabled {
+  opacity: 0.3;
+}
+.stepper output {
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.calc-digits {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+.chip {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.chip.inc {
+  background: var(--accent);
+  color: #fff;
+}
+.chip.exc {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+.calc-legend {
+  margin: 6px 0 8px;
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.calc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.calc-list li {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.calc-list li.impossible {
+  background: var(--surface-2);
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+.calc-list span.must {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.calc-summary {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
