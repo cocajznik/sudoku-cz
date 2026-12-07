@@ -11,7 +11,7 @@ export type Hint =
       techniqueName: string;
       tier: number;
       /** Kroky (eliminace kandidátů), které musí předcházet nalezení čísla. */
-      prerequisites: { step: Step; techniqueName: string }[];
+      prerequisites: { step: Step; techniqueName: string; tier: number }[];
     }
   | { type: 'reveal'; cell: number; digit: number; explanation: string }
   | { type: 'solved' };
@@ -42,7 +42,7 @@ export function findHint(puzzle: Puzzle, values: string | ArrayLike<number>, sel
   if (!empty) return { type: 'solved' };
 
   const s = createLogicState(v, puzzle.cages);
-  const prerequisites: { step: Step; techniqueName: string }[] = [];
+  const prerequisites: { step: Step; techniqueName: string; tier: number }[] = [];
   for (let guard = 0; guard < 300; guard++) {
     const next = findNextStep(s);
     if (!next) break;
@@ -55,7 +55,11 @@ export function findHint(puzzle: Puzzle, values: string | ArrayLike<number>, sel
         prerequisites,
       };
     }
-    prerequisites.push({ step: next.step, techniqueName: techniqueName(next.technique.id) });
+    prerequisites.push({
+      step: next.step,
+      techniqueName: techniqueName(next.technique.id),
+      tier: next.technique.tier,
+    });
     applyStep(s, next.step);
   }
   // Logika nestačí → odhalit buňku (vybranou, jinak tu s nejméně kandidáty).

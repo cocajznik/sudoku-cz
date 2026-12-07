@@ -29,10 +29,16 @@ export function HintSheet({
   } else if (hint.type === 'step') {
     title = hint.techniqueName;
     const p = hint.step.placements[0];
+    // Klíčová úvaha = nejtěžší technika v řetězci (u killeru typicky kombinace klece / pravidlo 45).
+    const key = hint.prerequisites.reduce<{ name: string; tier: number } | null>((best, s) => {
+      const tier = s.tier;
+      return !best || tier > best.tier ? { name: s.techniqueName, tier } : best;
+    }, null);
+    if (key && key.tier >= hint.tier && key.name !== hint.techniqueName) title = `${key.name} → ${hint.techniqueName}`;
     body = (
       <>
         {hint.prerequisites.length > 0 && (
-          <details class="hint-pre">
+          <details class="hint-pre" open={hint.prerequisites.length <= 3}>
             <summary>
               Nejdřív je potřeba vyloučit kandidáty ({hint.prerequisites.length}{' '}
               {hint.prerequisites.length === 1 ? 'krok' : hint.prerequisites.length < 5 ? 'kroky' : 'kroků'})

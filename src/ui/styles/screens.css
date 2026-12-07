@@ -53,8 +53,10 @@
 .mp-bg {
   fill: var(--cell-bg);
 }
-.mp-killer {
-  fill: var(--cage-1);
+.mp-cage {
+  stroke: var(--cage-line);
+  stroke-width: 0.5;
+  stroke-dasharray: 1 0.8;
 }
 .mp-thin {
   stroke: var(--line-thin);

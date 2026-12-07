@@ -77,10 +77,14 @@ export function Board({ model, selected, onSelect, highlights, settings, flash, 
     if (flash && flash.cell === i) cls.push(flash.bad ? 'flash-bad' : 'flash');
 
     let cageEl = null;
+    let cageLabel = '';
     if (killer && colors) {
       const k = model.cageOf[i];
       const same = (n: number) => n >= 0 && n <= 80 && model.cageOf[n] === k;
       cls.push(`cage-c${colors[k]}`);
+      if (k === selCage) cls.push('cage-sel');
+      const c = model.cages![k];
+      cageLabel = `, klec ${c.cells.length} ${c.cells.length < 5 ? 'buňky' : 'buněk'} se součtem ${c.sum}`;
       if (!(ROW_OF[i] > 0 && same(i - 9))) cls.push('ct');
       if (!(ROW_OF[i] < 8 && same(i + 9))) cls.push('cb');
       if (!(COL_OF[i] > 0 && same(i - 1))) cls.push('cl');
@@ -117,7 +121,8 @@ export function Board({ model, selected, onSelect, highlights, settings, flash, 
     }
     const label =
       `${cellLabel(i)}, ` +
-      (v ? `${v}${given ? ', zadané' : ''}` : model.notes[i] ? `poznámky ${notesText(model.notes[i])}` : 'prázdné');
+      (v ? `${v}${given ? ', zadané' : ''}` : model.notes[i] ? `poznámky ${notesText(model.notes[i])}` : 'prázdné') +
+      cageLabel;
     return (
       <button
         key={i}
