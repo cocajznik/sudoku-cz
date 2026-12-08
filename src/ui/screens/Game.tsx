@@ -199,11 +199,15 @@ export function GameScreen({ id }: { id: string }) {
       scheduleSave();
     }
   };
-  const fillNotes = () => {
+  const toggleNotes = () => {
     if (!canPlay || !model) return;
-    const r = model.fillAllNotes();
-    if (r) after(r);
-    else showToast('Poznámky jsou už kompletní.');
+    const r = model.toggleAllNotes();
+    if (!r) {
+      showToast('Poznámky jsou už kompletní.');
+      return;
+    }
+    bump(0);
+    scheduleSave();
   };
   const togglePause = () => {
     if (!model || victory) return;
@@ -451,7 +455,13 @@ export function GameScreen({ id }: { id: string }) {
             {killer ? (
               <ToolButton icon="calc" label="Součty" onClick={() => setCalcOpen(true)} disabled={!canPlay} />
             ) : (
-              <ToolButton icon="grid" label="Kandidáti" onClick={fillNotes} disabled={!canPlay} />
+              <ToolButton
+                icon="grid"
+                label="Kandidáti"
+                onClick={toggleNotes}
+                disabled={!canPlay}
+                active={!!model?.autoNotesShown}
+              />
             )}
             <ToolButton icon="bulb" label="Nápověda" onClick={requestHint} disabled={!canPlay || hintBusy} />
           </div>

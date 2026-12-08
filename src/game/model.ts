@@ -167,6 +167,46 @@ export class GameModel {
     return this.commit({ kind: 'autonotes', changes }, false);
   }
 
+  /** Smaže všechny poznámky (jeden tah, jde vrátit). */
+  clearAllNotes(): MoveResult | null {
+    if (this.status !== 'playing') return null;
+    const changes: CellChange[] = [];
+    for (let i = 0; i < 81; i++) {
+      if (this.notes[i]) changes.push({ cell: i, v0: this.values[i], v1: this.values[i], n0: this.notes[i], n1: 0 });
+    }
+    if (!changes.length) return null;
+    return this.commit({ kind: 'clearnotes', changes }, false);
+  }
+
+  /**
+   * Jsou zapnutí automatičtí kandidáti? Ano, pokud poslední hromadná akce s poznámkami
+   * bylo jejich doplnění (a v mřížce nějaké poznámky zůstaly).
+   */
+  get autoNotesShown(): boolean {
+    if (!this.notes.some((n) => n !== 0)) return false;
+    for (let k = this.historyIndex - 1; k >= 0; k--) {
+      const kind = this.history[k].kind;
+      if (kind === 'autonotes') return true;
+      if (kind === 'clearnotes') return false;
+    }
+    return false;
+  }
+
+  /**
+   * Tlačítko Kandidáti: zapne / vypne automatické kandidáty.
+   * Vypnutí hned po zapnutí vrátí poznámky přesně do stavu před zapnutím (jako Zpět);
+   * po dalších tazích smaže všechny poznámky.
+   */
+  toggleAllNotes(): 'shown' | 'hidden' | null {
+    if (this.status !== 'playing') return null;
+    if (!this.autoNotesShown) return this.fillAllNotes() ? 'shown' : null;
+    if (this.history[this.historyIndex - 1]?.kind === 'autonotes') {
+      this.undo();
+      return 'hidden';
+    }
+    return this.clearAllNotes() ? 'hidden' : null;
+  }
+
   /** Nápověda: vyplní správnou číslici (počítá se jako použitá nápověda). */
   reveal(cell: number, opts: MoveOptions = {}, countHint = true): MoveResult | null {
     if (this.status !== 'playing' || this.isGiven(cell)) return null;

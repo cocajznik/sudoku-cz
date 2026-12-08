@@ -95,6 +95,33 @@ describe('herní model', () => {
     expect(g.notes[A]).toBe(0);
   });
 
+  it('tlačítko Kandidáti zapíná a vypíná automatické poznámky', () => {
+    const g = GameModel.create(PUZZLE);
+    g.toggleNote(B, 1); // vlastní poznámka hráče
+    expect(g.autoNotesShown).toBe(false);
+
+    // Zapnout a hned vypnout → vlastní poznámky zůstanou, jako by se nic nestalo.
+    expect(g.toggleAllNotes()).toBe('shown');
+    expect(g.autoNotesShown).toBe(true);
+    expect(g.notes[A] & bit(SOL(A))).toBeTruthy();
+    expect(g.toggleAllNotes()).toBe('hidden');
+    expect(g.autoNotesShown).toBe(false);
+    expect(g.notes[A]).toBe(0);
+    expect(g.notes[B]).toBe(bit(1));
+    expect(g.canRedo).toBe(true);
+
+    // Zapnout, zahrát tah, vypnout → smažou se všechny poznámky, jde to vrátit.
+    g.toggleAllNotes();
+    g.setValue(A, SOL(A));
+    expect(g.autoNotesShown).toBe(true);
+    expect(g.toggleAllNotes()).toBe('hidden');
+    expect(g.notes.every((n) => n === 0)).toBe(true);
+    expect(g.values[A]).toBe(SOL(A));
+    g.undo();
+    expect(g.autoNotesShown).toBe(true);
+    expect(g.notes[B]).not.toBe(0);
+  });
+
   it('konflikty v řádku', () => {
     const g = GameModel.create(PUZZLE);
     g.setValue(A, 5); // R1S1 je zadaná 5

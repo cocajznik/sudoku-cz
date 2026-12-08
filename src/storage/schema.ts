@@ -11,7 +11,7 @@ export interface CellChange {
   n1: number;
 }
 
-export type MoveKind = 'value' | 'note' | 'erase' | 'hint' | 'autonotes';
+export type MoveKind = 'value' | 'note' | 'erase' | 'hint' | 'autonotes' | 'clearnotes';
 
 export interface Move {
   kind: MoveKind;
