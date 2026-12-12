@@ -190,9 +190,16 @@ export function SettingsScreen() {
           <Toggle label="Zvýraznit konflikty" value={s.highlightConflicts} onChange={(v) => set({ highlightConflicts: v })} />
           <Toggle label="Zvýraznit stejná čísla" value={s.highlightSameDigits} onChange={(v) => set({ highlightSameDigits: v })} />
           <Toggle
-            label="Zvýraznit řádek, sloupec, blok a klec"
+            label="Zvýraznit řádek, sloupec a blok"
+            desc="Po klepnutí na buňku se podbarví její řádek, sloupec a blok 3×3."
             value={s.highlightPeers}
             onChange={(v) => set({ highlightPeers: v })}
+          />
+          <Toggle
+            label="Zvýraznit klec (killer)"
+            desc="Podbarví celou klec vybrané buňky. Obrys klece se zvýrazní vždy."
+            value={s.highlightCage}
+            onChange={(v) => set({ highlightCage: v })}
           />
         </Group>
 

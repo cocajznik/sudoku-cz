@@ -160,4 +160,11 @@ describe('výběr úložiště a validace', () => {
       theme: 'dark',
     });
   });
+
+  it('migrateSettings: zvýraznění klece převezme starý společný přepínač', () => {
+    expect(migrateSettings({ highlightPeers: false })).toMatchObject({ highlightPeers: false, highlightCage: false });
+    expect(migrateSettings({ highlightPeers: true })).toMatchObject({ highlightCage: true });
+    expect(migrateSettings({ highlightPeers: false, highlightCage: true })).toMatchObject({ highlightCage: true });
+    expect(migrateSettings({})).toMatchObject({ highlightPeers: true, highlightCage: true });
+  });
 });

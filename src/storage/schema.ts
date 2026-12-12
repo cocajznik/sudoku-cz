@@ -71,7 +71,10 @@ export interface Settings {
   autoRemoveNotes: boolean;
   highlightConflicts: boolean;
   highlightSameDigits: boolean;
+  /** Podbarvit řádek, sloupec a blok vybrané buňky. */
   highlightPeers: boolean;
+  /** Podbarvit klec vybrané buňky (killer). */
+  highlightCage: boolean;
   theme: ThemeMode;
   lastBackupAt?: number;
 }
@@ -85,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
   highlightConflicts: true,
   highlightSameDigits: true,
   highlightPeers: true,
+  highlightCage: true,
   theme: 'system',
 };
 
@@ -172,7 +176,10 @@ export function migrateCompleted(raw: unknown): CompletedRecord | null {
 
 export function migrateSettings(raw: unknown): Settings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
-  const s = { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>), schema: 1 as const };
+  const r = raw as Partial<Settings>;
+  const s = { ...DEFAULT_SETTINGS, ...r, schema: 1 as const };
+  // Dřív jeden přepínač pro řádek/sloupec/blok i klec → klec převezme jeho hodnotu.
+  if (r.highlightCage === undefined && typeof r.highlightPeers === 'boolean') s.highlightCage = r.highlightPeers;
   if (!['immediate', 'end', 'off'].includes(s.errorCheck)) s.errorCheck = DEFAULT_SETTINGS.errorCheck;
   if (!['system', 'light', 'dark'].includes(s.theme)) s.theme = 'system';
   return s;
