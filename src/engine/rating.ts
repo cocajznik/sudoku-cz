@@ -15,6 +15,8 @@ export interface LogicResult {
 
 export interface LogicOptions {
   maxTier?: number;
+  /** Nejvyšší povolená cena techniky (viz TECHNIQUES). */
+  maxCost?: number;
   recordSteps?: boolean;
 }
 
@@ -43,7 +45,7 @@ export function logicSolve(values: ArrayLike<number>, cages?: Cage[], opts: Logi
       res.solved = true;
       return res;
     }
-    const next = findNextStep(s, opts.maxTier ?? 5);
+    const next = findNextStep(s, opts.maxTier ?? 5, opts.maxCost);
     if (!next) return res;
     const { step, technique } = next;
     applyStep(s, step);
@@ -69,27 +71,47 @@ export function ratePuzzle(givens: ArrayLike<number>, cages?: Cage[]): PuzzleRat
   return { maxTier: Math.max(1, r.maxTier), hardest: r.hardest ?? 'hidden-single', score: r.score };
 }
 
-/** Úroveň obtížnosti podle nejtěžší potřebné techniky. */
-export function difficultyFor(kind: GameKind, rating: PuzzleRating): Difficulty {
-  const t = rating.maxTier;
-  if (kind === 'killer') {
-    if (t <= 1) return 'easy';
-    if (t === 2) return 'medium';
-    if (t === 3) return 'hard';
-    return 'expert';
-  }
-  if (t <= 1) return 'easy';
-  if (t === 2) return 'medium';
-  if (t === 3) return 'hard';
-  if (t === 4) return 'expert';
-  return 'diabolic';
+/**
+ * Obtížnost = nejtěžší technika, kterou hádanka vyžaduje (její „cena“ v TECHNIQUES),
+ * u nižších úrovní navíc počet zadaných čísel (viz generátor).
+ *
+ * Sladěno s běžnými stupnicemi (Sudoku of the Day, HoDoKu, SudokuWiki):
+ * snadná = jen skryté jedničky, střední = + jediný kandidát a ukazující skupiny, těžká = + dvojice,
+ * expert = trojice a X-Wing, ďábelská = XY-Wing, Swordfish, barvení. Zkoušení (větvení)
+ * nevyžaduje žádná úroveň.
+ *
+ * Killer: snadná = kombinace klecí, střední = + jednoduché vazby klec–jednotka a dvojice,
+ * těžká = + pravidlo 45, expert = pravidlo 45 přes více řad, trojice, X-Wing.
+ */
+export const COST_RANGE: Record<GameKind, Partial<Record<Difficulty, [number, number]>>> = {
+  classic: {
+    easy: [0, 1],
+    medium: [2, 12],
+    hard: [10, 20],
+    expert: [30, 70],
+    diabolic: [80, 150],
+  },
+  killer: {
+    easy: [0, 3],
+    medium: [0, 15],
+    hard: [16, 20],
+    expert: [30, 70],
+  },
+};
+
+export function costRange(kind: GameKind, d: Difficulty): [number, number] {
+  return COST_RANGE[kind][d] ?? COST_RANGE[kind].expert!;
 }
 
-/** Nejvyšší úroveň techniky, která ještě patří k dané obtížnosti. */
-export function tierRange(kind: GameKind, d: Difficulty): [number, number] {
-  const table: Record<Difficulty, [number, number]> =
-    kind === 'killer'
-      ? { easy: [1, 1], medium: [2, 2], hard: [3, 3], expert: [4, 6], diabolic: [4, 6] }
-      : { easy: [1, 1], medium: [2, 2], hard: [3, 3], expert: [4, 4], diabolic: [5, 6] };
-  return table[d];
+/** Cena nejtěžší potřebné techniky; hádanka vyžadující zkoušení = nekonečno. */
+export function hardestCost(rating: PuzzleRating): number {
+  if (rating.hardest === 'guess' || rating.maxTier >= 6) return Infinity;
+  return TECHNIQUE_BY_ID[rating.hardest].cost;
+}
+
+/** Odpovídá hodnocení dané obtížnosti? */
+export function fitsDifficulty(kind: GameKind, d: Difficulty, rating: PuzzleRating): boolean {
+  const [lo, hi] = costRange(kind, d);
+  const c = hardestCost(rating);
+  return c >= lo && c <= hi;
 }

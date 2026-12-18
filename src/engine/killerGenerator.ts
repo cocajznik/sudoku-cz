@@ -1,6 +1,6 @@
 import type { GenerateOptions } from './generator';
 import { bit, gridToString, isConnected, orthoNeighbors, puzzleId } from './grid';
-import { logicSolve, tierRange } from './rating';
+import { costRange, hardestCost, logicSolve, type LogicResult } from './rating';
 import { createRng, type Rng } from './rng';
 import { randomSolution, searchSolutions } from './solver';
 import type { Cage, Difficulty, Puzzle } from './types';
@@ -14,8 +14,8 @@ interface KillerProfile {
 }
 
 export const KILLER_PROFILES: Record<Difficulty, KillerProfile> = {
-  easy: { sizes: [[1, 1], [2, 5], [3, 4]], maxSize: 3, maxGivens: 8 },
-  medium: { sizes: [[2, 4], [3, 5], [4, 2]], maxSize: 4, maxGivens: 3 },
+  easy: { sizes: [[1, 1], [2, 5], [3, 4]], maxSize: 3, maxGivens: 10 },
+  medium: { sizes: [[2, 5], [3, 5], [4, 1]], maxSize: 4, maxGivens: 5 },
   hard: { sizes: [[2, 3], [3, 5], [4, 3], [5, 1]], maxSize: 5, maxGivens: 0 },
   expert: { sizes: [[2, 2], [3, 4], [4, 4], [5, 3]], maxSize: 5, maxGivens: 0 },
   diabolic: { sizes: [[2, 2], [3, 4], [4, 4], [5, 3]], maxSize: 5, maxGivens: 0 },
@@ -162,7 +162,9 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
   const now = opts.now ?? (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
   const deadline = now() + (opts.timeBudgetMs ?? 2500);
   const profile = KILLER_PROFILES[difficulty];
-  const [minTier, maxTier] = tierRange('killer', difficulty);
+  const [minCost, maxCost] = costRange('killer', difficulty);
+  const costOf = (r: LogicResult): number =>
+    r.solved ? hardestCost({ maxTier: Math.max(1, r.maxTier), hardest: r.hardest ?? 'hidden-single', score: 0 }) : Infinity;
   let attempt = 0;
 
   do {
@@ -211,11 +213,11 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
 
     let cages = toCages(groups, solution);
     let res = logicSolve(givens, cages, { maxTier: 5 });
-    let tier = res.solved ? Math.max(1, res.maxTier) : 6;
+    let cost = costOf(res);
     // Příliš těžké → rozdělit největší klec v místě, kde logika uvízla (rozdělení zachová
     // jednoznačnost, protože jen přidává informaci); u snadných úrovní případně přidat zadané číslo.
-    for (let fix = 0; tier > maxTier && fix < 12 && now() < deadline; fix++) {
-      const stuck = logicSolve(givens, cages, { maxTier }).state;
+    for (let fix = 0; cost > maxCost && fix < 16 && now() < deadline; fix++) {
+      const stuck = logicSolve(givens, cages, { maxCost }).state;
       const empty: number[] = [];
       for (let i = 0; i < 81; i++) if (!stuck.grid[i] && !givens[i]) empty.push(i);
       if (!empty.length) break;
@@ -237,10 +239,10 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
         givens[c] = solution[c];
       } else break;
       res = logicSolve(givens, cages, { maxTier: 5 });
-      tier = res.solved ? Math.max(1, res.maxTier) : 6;
+      cost = costOf(res);
     }
-    if (tier < minTier || tier > maxTier) {
-      opts.debug?.(`tier-${tier}`);
+    if (cost < minCost || cost > maxCost) {
+      opts.debug?.(`cost-${cost}`);
       continue;
     }
 
@@ -252,7 +254,7 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
       givens: givenStr,
       solution: gridToString(solution),
       cages,
-      rating: { maxTier: tier, hardest: res.solved ? (res.hardest ?? 'hidden-single') : 'guess', score: res.score + (res.solved ? 0 : 1000) },
+      rating: { maxTier: res.solved ? Math.max(1, res.maxTier) : 6, hardest: res.solved ? (res.hardest ?? 'hidden-single') : 'guess', score: res.score + (res.solved ? 0 : 1000) },
       source: 'generated',
       seed: rng.seed,
     };

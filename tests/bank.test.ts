@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fromBankEntry, pickFromBank, type PuzzleBank } from '../src/engine/bank';
 import { isValidSolution, parseGrid } from '../src/engine/grid';
-import { difficultyFor } from '../src/engine/rating';
+import { fitsDifficulty } from '../src/engine/rating';
 import { createRng } from '../src/engine/rng';
 import { countSolutions } from '../src/engine/solver';
 import type { Difficulty, GameKind } from '../src/engine/types';
@@ -25,7 +25,7 @@ describe('předgenerovaná banka', () => {
         const p = fromBankEntry(e, kind, d);
         expect(isValidSolution(parseGrid(p.solution), p.cages)).toBe(true);
         expect(countSolutions(parseGrid(p.givens), p.cages)).toBe(1);
-        expect(difficultyFor(kind, p.rating)).toBe(d);
+        expect(fitsDifficulty(kind, d, p.rating)).toBe(true);
       }
     });
   }

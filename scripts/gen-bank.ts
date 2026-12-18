@@ -12,11 +12,12 @@ import { generateKiller } from '../src/engine/killerGenerator';
 import type { Difficulty, GameKind } from '../src/engine/types';
 
 const PLAN: [GameKind, Difficulty, number][] = [
-  ['classic', 'hard', 20],
+  ['classic', 'hard', 10],
   ['classic', 'expert', 30],
   ['classic', 'diabolic', 30],
+  ['killer', 'medium', 20],
   ['killer', 'hard', 40],
-  ['killer', 'expert', 60],
+  ['killer', 'expert', 80],
 ];
 
 const bank: PuzzleBank = {};

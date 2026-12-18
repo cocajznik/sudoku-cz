@@ -3,7 +3,7 @@ import { generateClassic } from '../src/engine/generator';
 import { gridToString, parseGrid } from '../src/engine/grid';
 import { findHint } from '../src/engine/hint';
 import { generateKiller } from '../src/engine/killerGenerator';
-import { difficultyFor, logicSolve, ratePuzzle } from '../src/engine/rating';
+import { fitsDifficulty, logicSolve, ratePuzzle } from '../src/engine/rating';
 import { solve } from '../src/engine/solver';
 import type { Puzzle } from '../src/engine/types';
 import { EASTER_MONSTER, EASY, EASY_SOLUTION } from './fixtures';
@@ -12,20 +12,21 @@ describe('hodnocení obtížnosti', () => {
   it('snadná hádanka vystačí s jedničkami', () => {
     const r = ratePuzzle(parseGrid(EASY));
     expect(r.maxTier).toBe(1);
-    expect(difficultyFor('classic', r)).toBe('easy');
+    expect(fitsDifficulty('classic', 'easy', r)).toBe(true);
   });
 
-  it('Easter Monster je ďábelská (logikou knihovny nevyřešitelná)', () => {
+  it('Easter Monster nepatří do žádné úrovně (bez zkoušení nevyřešitelná)', () => {
     const r = ratePuzzle(parseGrid(EASTER_MONSTER));
     expect(r.maxTier).toBe(6);
     expect(r.hardest).toBe('guess');
-    expect(difficultyFor('classic', r)).toBe('diabolic');
+    for (const d of ['easy', 'medium', 'hard', 'expert', 'diabolic'] as const)
+      expect(fitsDifficulty('classic', d, r)).toBe(false);
   });
 
   it('omezení maxTier zastaví logický řešič', () => {
-    const p = generateClassic('expert', { seed: 2, timeBudgetMs: 20_000 })!;
+    const p = generateClassic('diabolic', { seed: 2, timeBudgetMs: 20_000 })!;
     expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 3 }).solved).toBe(false);
-    expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 4 }).solved).toBe(true);
+    expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 5 }).solved).toBe(true);
   });
 
   it('skóre roste s obtížností', () => {

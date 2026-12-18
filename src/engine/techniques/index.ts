@@ -50,11 +50,18 @@ export function techniqueName(id: TechniqueId | 'guess'): string {
   return id === 'guess' ? 'Zkoušení (větvení)' : TECHNIQUE_BY_ID[id].name;
 }
 
-/** Najde nejjednodušší další krok (do zadané úrovně). */
-export function findNextStep(s: LogicState, maxTier = 5): { step: Step; technique: Technique } | null {
+/**
+ * Najde nejjednodušší další krok (do zadané úrovně a „ceny“ techniky).
+ * Techniky jsou seřazené podle ceny, takže maxCost jemněji omezuje i uvnitř úrovně.
+ */
+export function findNextStep(
+  s: LogicState,
+  maxTier = 5,
+  maxCost = Infinity,
+): { step: Step; technique: Technique } | null {
   const killer = !!s.cages;
   for (const t of TECHNIQUES) {
-    if (t.tier > maxTier) break;
+    if (t.tier > maxTier || t.cost > maxCost) break;
     if (t.killerOnly && !killer) continue;
     const step = t.find(s);
     if (step) return { step, technique: t };

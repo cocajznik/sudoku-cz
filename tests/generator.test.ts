@@ -4,7 +4,7 @@ import { generateClassic } from '../src/engine/generator';
 import { isConnected, isValidSolution, parseGrid } from '../src/engine/grid';
 import { generatePuzzle } from '../src/engine/index';
 import { generateKiller, KILLER_PROFILES } from '../src/engine/killerGenerator';
-import { difficultyFor, ratePuzzle } from '../src/engine/rating';
+import { fitsDifficulty, ratePuzzle } from '../src/engine/rating';
 import { createRng } from '../src/engine/rng';
 import { countSolutions } from '../src/engine/solver';
 import { transformClassic, transformKiller } from '../src/engine/transform';
@@ -38,7 +38,7 @@ describe('generátor klasického sudoku', () => {
         const p = generateClassic(d, { seed, timeBudgetMs: 20_000 })!;
         expect(p).not.toBeNull();
         checkBasics(p);
-        expect(difficultyFor('classic', p.rating)).toBe(d);
+        expect(fitsDifficulty('classic', d, p.rating)).toBe(true);
         expect(ratePuzzle(parseGrid(p.givens))).toEqual(p.rating);
       }
     });
@@ -66,7 +66,7 @@ describe('generátor killer sudoku', () => {
         expect(p).not.toBeNull();
         checkCages(p);
         checkBasics(p);
-        expect(difficultyFor('killer', p.rating)).toBe(d);
+        expect(fitsDifficulty('killer', d, p.rating)).toBe(true);
         const givens = p.givens.replace(/0/g, '').length;
         expect(givens).toBeLessThanOrEqual(KILLER_PROFILES[d].maxGivens);
         const maxCage = Math.max(...p.cages!.map((c) => c.cells.length));

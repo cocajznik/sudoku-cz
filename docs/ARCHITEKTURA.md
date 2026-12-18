@@ -110,23 +110,27 @@ interface Step {
 Opakovaně se aplikuje nejlevnější technika, která najde krok. Výsledek:
 `Rating { solvedLogically, maxTier, hardest: TechniqueId, score, steps }`.
 
-| Obtížnost (klasické) | Povolené techniky (nejtěžší) | Zadaných čísel (orientačně) |
-|---|---|---|
-| Snadná | naked/hidden single | 36–45 |
-| Střední | + naked/hidden pair, pointing, box-line | 30–35 |
-| Těžká | + triples/quads, X-Wing | 26–31 |
-| Expert | + Swordfish, XY-Wing, XYZ-Wing | 23–28 |
-| Ďábelská | + Jellyfish, řetězce; nebo nevyřešitelné logikou z knihovny → vyžaduje odhad | 22–26 |
+Obtížnost určuje **nejtěžší potřebná technika** (její cena `cost` v `TECHNIQUES`, rozmezí
+`COST_RANGE` v `rating.ts`), u nižších úrovní navíc počet zadaných čísel. Stupnice je sladěná
+s běžnou praxí (Sudoku of the Day, HoDoKu, SudokuWiki): žádná úroveň nevyžaduje zkoušení.
 
-Klasifikace je primárně podle `maxTier`, sekundárně skóre (v rámci tieru odlišuje „lehkou“ a „těžkou“ hádanku).
+| Obtížnost (klasické) | Nejtěžší potřebná technika | Zadaných čísel |
+|---|---|---|
+| Snadná | skrytá jednička | 38–44 |
+| Střední | jediný kandidát, ukazující skupiny, redukce blok–řada | 30–34 |
+| Těžká | + nahé/skryté dvojice (aspoň ukazující skupina) | 27–31 |
+| Expert | trojice, čtveřice, X-Wing | minimální (~27) |
+| Ďábelská | XY-Wing, XYZ-Wing, Swordfish, barvení, Jellyfish | minimální (~27) |
 
 Killer:
-| Obtížnost | Velikost klecí | Předvyplněno | Techniky |
+| Obtížnost | Velikost klecí | Předvyplněno | Nejtěžší potřebná technika |
 |---|---|---|---|
-| Snadná | 1–3, víc jednobuněčných a „jednoznačných“ klecí (3/2, 17/2, 6/3, 24/3…) | 4–8 | singles + kombinace klecí |
-| Střední | 2–4 | 0–3 | + pravidlo 45 (innies/outies), pairs/pointing |
-| Těžká | 2–5 | 0 | + cage-unit interakce, X-Wing |
-| Expert | 2–5, víc velkých klecí s nejednoznačnými součty | 0 | cokoli z výše + delší kombinatorika |
+| Snadná | 1–3 | 0–10 | kombinace klecí |
+| Střední | 2–4 | 0–5 | + ukazující skupiny, nahé dvojice, klec a jednotka |
+| Těžká | 2–5 | 0 | pravidlo 45, skryté dvojice |
+| Expert | 2–5, víc velkých klecí | 0 | pravidlo 45 přes více řad, trojice, X-Wing |
+
+Přehled skutečně generovaných hádanek vypíše `npx tsx scripts/difficulty-report.ts`.
 
 ### Generátor – klasický
 1. Náhodné plné řešení (řešič s náhodným pořadím číslic na prázdné mřížce).

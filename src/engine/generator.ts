@@ -1,5 +1,5 @@
 import { gridToString, puzzleId } from './grid';
-import { logicSolve, ratePuzzle, tierRange } from './rating';
+import { costRange, hardestCost, logicSolve, ratePuzzle } from './rating';
 import { createRng } from './rng';
 import { hasUniqueSolution, randomSolution } from './solver';
 import type { Difficulty, Puzzle } from './types';
@@ -15,11 +15,15 @@ export interface GenerateOptions {
 
 const defaultNow = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
-/** Minimální počet zadaných čísel, u kterého generátor přestane odebírat. */
+/**
+ * Rozmezí, odkud se losuje minimální počet zadaných čísel. U nižších úrovní se tím
+ * dostává do souladu s běžnou praxí (snadná ~41, střední ~32, těžká ~29 zadaných);
+ * expert a ďábelská odebírají až do minimální hádanky.
+ */
 const GIVEN_FLOOR: Record<Difficulty, [number, number]> = {
-  easy: [36, 42],
-  medium: [29, 33],
-  hard: [21, 25],
+  easy: [38, 44],
+  medium: [30, 34],
+  hard: [27, 31],
   expert: [0, 0],
   diabolic: [0, 0],
 };
@@ -34,10 +38,11 @@ export function generateClassic(difficulty: Difficulty, opts: GenerateOptions = 
   const rng = createRng(opts.seed);
   const now = opts.now ?? defaultNow;
   const deadline = now() + (opts.timeBudgetMs ?? 2500);
-  const [minTier, maxTier] = tierRange('classic', difficulty);
-  // Snadná/Střední: odebírat jen při zachování řešitelnosti technikami do cílové úrovně.
-  // Těžší: odebírat až do minimální hádanky a pak případně čísla vracet (viz níže) – rychlejší.
-  const logicCap = maxTier <= 2 ? maxTier : 0;
+  const [minCost, maxCost] = costRange('classic', difficulty);
+  // Snadná až Těžká: odebírat jen při zachování řešitelnosti technikami do cílové ceny
+  // (logické vyřešení zároveň dokazuje jednoznačnost).
+  // Expert a výš: odebírat až do minimální hádanky a pak případně čísla vracet (viz níže) – rychlejší.
+  const logicCap = maxCost <= 20 ? maxCost : 0;
   let attempt = 0;
 
   do {
@@ -57,7 +62,7 @@ export function generateClassic(difficulty: Difficulty, opts: GenerateOptions = 
       if (count - pair.length < floor) continue;
       for (const c of pair) grid[c] = 0;
       const ok = logicCap
-        ? logicSolve(grid, undefined, { maxTier: logicCap }).solved
+        ? logicSolve(grid, undefined, { maxCost: logicCap }).solved
         : hasUniqueSolution(grid);
       if (ok) count -= pair.length;
       else for (const c of pair) grid[c] = solution[c];
@@ -67,8 +72,8 @@ export function generateClassic(difficulty: Difficulty, opts: GenerateOptions = 
 
     let rating = ratePuzzle(grid);
     // Příliš těžká (typicky po odebírání bez omezení) → vracet čísla do buněk, kde logika uvízla.
-    for (let k = 0; rating.maxTier > maxTier && k < 8; k++) {
-      const stuck = logicSolve(grid, undefined, { maxTier }).state;
+    for (let k = 0; hardestCost(rating) > maxCost && k < 12; k++) {
+      const stuck = logicSolve(grid, undefined, { maxCost }).state;
       const empty: number[] = [];
       for (let i = 0; i < 81; i++) if (!stuck.grid[i]) empty.push(i);
       if (!empty.length) break;
@@ -76,7 +81,8 @@ export function generateClassic(difficulty: Difficulty, opts: GenerateOptions = 
       grid[c] = solution[c];
       rating = ratePuzzle(grid);
     }
-    if (rating.maxTier >= minTier && rating.maxTier <= maxTier) {
+    const cost = hardestCost(rating);
+    if (cost >= minCost && cost <= maxCost) {
       const givens = gridToString(grid);
       return {
         id: puzzleId(givens),

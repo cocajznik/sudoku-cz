@@ -8,7 +8,7 @@ export * from './types';
 export { findHint, revealCell, type Hint } from './hint';
 export { combinations, restrictSum } from './killer';
 export { countSolutions, hasUniqueSolution, searchSolutions, solve } from './solver';
-export { difficultyFor, logicSolve, ratePuzzle } from './rating';
+export { costRange, fitsDifficulty, hardestCost, logicSolve, ratePuzzle } from './rating';
 export { techniqueName, TECHNIQUES } from './techniques';
 
 /**

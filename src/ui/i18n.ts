@@ -20,17 +20,17 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 
 export const DIFFICULTY_DESC: Record<GameKind, Partial<Record<Difficulty, string>>> = {
   classic: {
-    easy: 'Stačí hledat jediná možná místa',
-    medium: 'Dvojice a ukazující skupiny',
-    hard: 'Trojice, čtveřice a X-Wing',
-    expert: 'Swordfish a XY-Wing',
-    diabolic: 'Řetězce a ještě těžší úvahy',
+    easy: 'Hodně čísel, stačí hledat jediná možná místa',
+    medium: 'Jediní kandidáti a ukazující skupiny',
+    hard: 'Dvojice a redukce blok–řada',
+    expert: 'Trojice a X-Wing',
+    diabolic: 'XY-Wing, Swordfish a barvení',
   },
   killer: {
-    easy: 'Malé klece a několik zadaných čísel',
-    medium: 'Pravidlo 45 a dvojice',
-    hard: 'Větší klece, žádná zadaná čísla',
-    expert: 'Velké klece a náročná kombinatorika',
+    easy: 'Malé klece s jasnými kombinacemi',
+    medium: 'Kombinace klecí a dvojice',
+    hard: 'Pravidlo 45, žádná zadaná čísla',
+    expert: 'Větší klece, pravidlo 45 přes více řad',
   },
 };
 
