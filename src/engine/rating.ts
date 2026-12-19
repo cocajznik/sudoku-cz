@@ -8,6 +8,10 @@ export interface LogicResult {
   hardest: TechniqueId | null;
   score: number;
   stepCount: number;
+  /** Nejdelší řada vylučovacích kroků mezi dvěma doplněnými čísly – hlavní měřítko pracnosti. */
+  longestRun: number;
+  /** Buňka, jejíž číslo se našlo až po této nejdelší řadě (−1 = žádná). */
+  bottleneck: number;
   used: Partial<Record<TechniqueId, number>>;
   state: LogicState;
   steps?: Step[];
@@ -29,10 +33,13 @@ export function logicSolve(values: ArrayLike<number>, cages?: Cage[], opts: Logi
     hardest: null,
     score: 0,
     stepCount: 0,
+    longestRun: 0,
+    bottleneck: -1,
     used: {},
     state: s,
     steps: opts.recordSteps ? [] : undefined,
   };
+  let run = 0;
   for (let guard = 0; guard < 2000; guard++) {
     let empty = 0;
     for (let i = 0; i < 81; i++) {
@@ -53,6 +60,13 @@ export function logicSolve(values: ArrayLike<number>, cages?: Cage[], opts: Logi
     res.used[technique.id] = n;
     res.score += n === 1 ? technique.cost : Math.ceil(technique.cost / 2);
     res.stepCount++;
+    if (step.placements.length) {
+      if (run > res.longestRun) {
+        res.longestRun = run;
+        res.bottleneck = step.placements[0].cell;
+      }
+      run = 0;
+    } else run++;
     if (
       technique.tier > res.maxTier ||
       (technique.tier === res.maxTier && res.hardest && technique.cost > TECHNIQUE_BY_ID[res.hardest].cost)
@@ -75,27 +89,26 @@ export function ratePuzzle(givens: ArrayLike<number>, cages?: Cage[]): PuzzleRat
  * Obtížnost = nejtěžší technika, kterou hádanka vyžaduje (její „cena“ v TECHNIQUES),
  * u nižších úrovní navíc počet zadaných čísel (viz generátor).
  *
- * Sladěno s běžnými stupnicemi (Sudoku of the Day, HoDoKu, SudokuWiki):
- * snadná = jen skryté jedničky, střední = + jediný kandidát a ukazující skupiny, těžká = + dvojice,
- * expert = trojice a X-Wing, ďábelská = XY-Wing, Swordfish, barvení. Zkoušení (větvení)
- * nevyžaduje žádná úroveň.
+ * Klasické: snadná a střední = jen jedničky (liší se počtem zadaných), těžká = + ukazující skupiny,
+ * expert = + dvojice, ďábelská = trojice a X-Wing. Zkoušení (větvení) nevyžaduje žádná úroveň.
  *
- * Killer: snadná = kombinace klecí, střední = + jednoduché vazby klec–jednotka a dvojice,
- * těžká = + pravidlo 45, expert = pravidlo 45 přes více řad, trojice, X-Wing.
+ * Killer: snadná = kombinace klecí, střední = + ukazující skupiny, těžká = + dvojice a vazby
+ * klec–jednotka, expert = pravidlo 45 v jedné řadě nebo bloku. Protože u killeru rozhoduje hlavně
+ * množství vylučování, hlídá generátor navíc longestRun (viz KILLER_PROFILES).
  */
 export const COST_RANGE: Record<GameKind, Partial<Record<Difficulty, [number, number]>>> = {
   classic: {
     easy: [0, 1],
-    medium: [2, 12],
-    hard: [10, 20],
-    expert: [30, 70],
-    diabolic: [80, 150],
+    medium: [0, 2],
+    hard: [2, 12],
+    expert: [10, 20],
+    diabolic: [30, 70],
   },
   killer: {
     easy: [0, 3],
-    medium: [0, 15],
-    hard: [16, 20],
-    expert: [30, 70],
+    medium: [0, 12],
+    hard: [3, 15],
+    expert: [16, 20],
   },
 };
 

@@ -17,14 +17,13 @@ const defaultNow = (): number => (typeof performance !== 'undefined' ? performan
 
 /**
  * Rozmezí, odkud se losuje minimální počet zadaných čísel. U nižších úrovní se tím
- * dostává do souladu s běžnou praxí (snadná ~41, střední ~32, těžká ~29 zadaných);
- * expert a ďábelská odebírají až do minimální hádanky.
+ * odstupňují i hádanky se stejnými technikami; jen ďábelská odebírá až do minimální hádanky.
  */
 const GIVEN_FLOOR: Record<Difficulty, [number, number]> = {
-  easy: [38, 44],
-  medium: [30, 34],
-  hard: [27, 31],
-  expert: [0, 0],
+  easy: [44, 50],
+  medium: [36, 40],
+  hard: [30, 34],
+  expert: [27, 31],
   diabolic: [0, 0],
 };
 
@@ -39,9 +38,9 @@ export function generateClassic(difficulty: Difficulty, opts: GenerateOptions = 
   const now = opts.now ?? defaultNow;
   const deadline = now() + (opts.timeBudgetMs ?? 2500);
   const [minCost, maxCost] = costRange('classic', difficulty);
-  // Snadná až Těžká: odebírat jen při zachování řešitelnosti technikami do cílové ceny
+  // Snadná až Expert: odebírat jen při zachování řešitelnosti technikami do cílové ceny
   // (logické vyřešení zároveň dokazuje jednoznačnost).
-  // Expert a výš: odebírat až do minimální hádanky a pak případně čísla vracet (viz níže) – rychlejší.
+  // Ďábelská: odebírat až do minimální hádanky a pak případně čísla vracet (viz níže) – rychlejší.
   const logicCap = maxCost <= 20 ? maxCost : 0;
   let attempt = 0;
 

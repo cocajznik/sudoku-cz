@@ -9,16 +9,20 @@ interface KillerProfile {
   /** [velikost, váha] */
   sizes: [number, number][];
   maxSize: number;
-  /** Maximální počet předvyplněných čísel, která smí generátor přidat. */
+  /** Rozmezí, odkud se losuje počáteční počet předvyplněných čísel. */
+  givens: [number, number];
+  /** Maximální počet předvyplněných čísel včetně těch, která generátor přidá kvůli zlehčení. */
   maxGivens: number;
+  /** Nejvíc vylučovacích kroků, které smí být potřeba mezi dvěma doplněnými čísly. */
+  maxRun: number;
 }
 
 export const KILLER_PROFILES: Record<Difficulty, KillerProfile> = {
-  easy: { sizes: [[1, 1], [2, 5], [3, 4]], maxSize: 3, maxGivens: 10 },
-  medium: { sizes: [[2, 5], [3, 5], [4, 1]], maxSize: 4, maxGivens: 5 },
-  hard: { sizes: [[2, 3], [3, 5], [4, 3], [5, 1]], maxSize: 5, maxGivens: 0 },
-  expert: { sizes: [[2, 2], [3, 4], [4, 4], [5, 3]], maxSize: 5, maxGivens: 0 },
-  diabolic: { sizes: [[2, 2], [3, 4], [4, 4], [5, 3]], maxSize: 5, maxGivens: 0 },
+  easy: { sizes: [[2, 6], [3, 4]], maxSize: 3, givens: [22, 26], maxGivens: 34, maxRun: 2 },
+  medium: { sizes: [[2, 5], [3, 5]], maxSize: 3, givens: [13, 17], maxGivens: 26, maxRun: 4 },
+  hard: { sizes: [[2, 4], [3, 5], [4, 1]], maxSize: 4, givens: [6, 9], maxGivens: 18, maxRun: 8 },
+  expert: { sizes: [[2, 3], [3, 5], [4, 3]], maxSize: 4, givens: [0, 3], maxGivens: 12, maxRun: 14 },
+  diabolic: { sizes: [[2, 3], [3, 5], [4, 3]], maxSize: 4, givens: [0, 3], maxGivens: 12, maxRun: 14 },
 };
 
 function pickSize(rng: Rng, sizes: [number, number][]): number {
@@ -155,7 +159,7 @@ function findBreakingSplit(
 /**
  * Killer generátor: plné řešení → souvislé klece → součty → ověření jednoznačnosti.
  * Pokud má hádanka víc řešení, rozdělí se klec obsahující buňku, ve které se řešení liší.
- * Pokud je logicky příliš těžká pro snadné úrovně, přidají se zadaná čísla.
+ * Pokud je příliš těžká nebo pracná (dlouhé řady vylučování), přidají se zadaná čísla.
  */
 export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {}): Puzzle | null {
   const rng = createRng(opts.seed);
@@ -173,6 +177,8 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
     const solution = randomSolution(rng);
     let groups = partitionCages(solution, rng, profile);
     const givens = new Uint8Array(81);
+    const [lo, hi] = profile.givens;
+    for (const c of rng.shuffle([...Array(81).keys()]).slice(0, lo + rng.int(hi - lo + 1))) givens[c] = solution[c];
     let unique = false;
 
     for (let fix = 0; fix < 40 && now() < deadline; fix++) {
@@ -240,6 +246,20 @@ export function generateKiller(difficulty: Difficulty, opts: GenerateOptions = {
       } else break;
       res = logicSolve(givens, cages, { maxTier: 5 });
       cost = costOf(res);
+    }
+    // Příliš pracné → prozradit číslo, které se jinak najde až po nejdelší řadě vylučování.
+    for (
+      let n = givens.filter((v) => v).length;
+      cost <= maxCost && res.longestRun > profile.maxRun && n < profile.maxGivens && now() < deadline;
+      n++
+    ) {
+      givens[res.bottleneck] = solution[res.bottleneck];
+      res = logicSolve(givens, cages, { maxTier: 5 });
+      cost = costOf(res);
+    }
+    if (res.longestRun > profile.maxRun) {
+      opts.debug?.(`run-${res.longestRun}`);
+      continue;
     }
     if (cost < minCost || cost > maxCost) {
       opts.debug?.(`cost-${cost}`);

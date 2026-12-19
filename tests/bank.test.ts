@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fromBankEntry, pickFromBank, type PuzzleBank } from '../src/engine/bank';
 import { isValidSolution, parseGrid } from '../src/engine/grid';
-import { fitsDifficulty } from '../src/engine/rating';
+import { KILLER_PROFILES } from '../src/engine/killerGenerator';
+import { fitsDifficulty, logicSolve } from '../src/engine/rating';
 import { createRng } from '../src/engine/rng';
 import { countSolutions } from '../src/engine/solver';
 import type { Difficulty, GameKind } from '../src/engine/types';
@@ -26,6 +27,8 @@ describe('předgenerovaná banka', () => {
         expect(isValidSolution(parseGrid(p.solution), p.cages)).toBe(true);
         expect(countSolutions(parseGrid(p.givens), p.cages)).toBe(1);
         expect(fitsDifficulty(kind, d, p.rating)).toBe(true);
+        if (kind === 'killer')
+          expect(logicSolve(parseGrid(p.givens), p.cages).longestRun).toBeLessThanOrEqual(KILLER_PROFILES[d].maxRun);
       }
     });
   }

@@ -5,8 +5,9 @@ a jde nainstalovat na plochu jako aplikace (PWA).
 
 - **Klasické 9×9:** Snadná, Střední, Těžká, Expert, Ďábelská.
 - **Killer:** Snadná, Střední, Těžká, Expert.
-- **Obtížnost** se určuje podle technik, které jsou k vyřešení potřeba. Každá hádanka má právě
-  jedno řešení (ověřuje to řešič, který počítá do dvou).
+- **Obtížnost** se určuje podle technik, které jsou k vyřešení potřeba, a podle počtu zadaných čísel;
+  u killeru i podle množství vylučování. Každá hádanka má právě jedno řešení (ověřuje to řešič,
+  který počítá do dvou).
 - **Rozehrané hry** se ukládají po každém tahu do IndexedDB, i s historií tahů pro Zpět/Znovu.
   Hotové hry se počítají do statistik.
 - **Záloha** do souboru JSON a obnovení ze zálohy (Nastavení).

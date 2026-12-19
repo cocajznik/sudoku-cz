@@ -4,7 +4,7 @@ import { generateClassic } from '../src/engine/generator';
 import { isConnected, isValidSolution, parseGrid } from '../src/engine/grid';
 import { generatePuzzle } from '../src/engine/index';
 import { generateKiller, KILLER_PROFILES } from '../src/engine/killerGenerator';
-import { fitsDifficulty, ratePuzzle } from '../src/engine/rating';
+import { fitsDifficulty, logicSolve, ratePuzzle } from '../src/engine/rating';
 import { createRng } from '../src/engine/rng';
 import { countSolutions } from '../src/engine/solver';
 import { transformClassic, transformKiller } from '../src/engine/transform';
@@ -69,15 +69,21 @@ describe('generátor killer sudoku', () => {
         expect(fitsDifficulty('killer', d, p.rating)).toBe(true);
         const givens = p.givens.replace(/0/g, '').length;
         expect(givens).toBeLessThanOrEqual(KILLER_PROFILES[d].maxGivens);
+        expect(logicSolve(parseGrid(p.givens), p.cages).longestRun).toBeLessThanOrEqual(KILLER_PROFILES[d].maxRun);
         const maxCage = Math.max(...p.cages!.map((c) => c.cells.length));
         expect(maxCage).toBeLessThanOrEqual(KILLER_PROFILES[d].maxSize + 1);
       }
     });
   }
 
-  it('těžší úrovně nemají zadaná čísla', () => {
-    const p = generateKiller('hard', { seed: 3, timeBudgetMs: 30_000 })!;
-    expect(p.givens).toBe('0'.repeat(81));
+  it('s obtížností ubývá zadaných čísel', () => {
+    const avg = KILLER_DIFFICULTIES.map((d) => {
+      let n = 0;
+      for (let seed = 31; seed <= 36; seed++)
+        n += generateKiller(d, { seed, timeBudgetMs: 30_000 })!.givens.replace(/0/g, '').length;
+      return n / 6;
+    });
+    for (let i = 1; i < avg.length; i++) expect(avg[i]).toBeLessThan(avg[i - 1]);
   });
 });
 

@@ -26,7 +26,7 @@ describe('hodnocení obtížnosti', () => {
 
   it('omezení maxTier zastaví logický řešič', () => {
     const p = generateClassic('diabolic', { seed: 2, timeBudgetMs: 20_000 })!;
-    expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 3 }).solved).toBe(false);
+    expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 2 }).solved).toBe(false);
     expect(logicSolve(parseGrid(p.givens), undefined, { maxTier: 5 }).solved).toBe(true);
   });
 

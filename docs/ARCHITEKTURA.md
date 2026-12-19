@@ -111,24 +111,27 @@ Opakovaně se aplikuje nejlevnější technika, která najde krok. Výsledek:
 `Rating { solvedLogically, maxTier, hardest: TechniqueId, score, steps }`.
 
 Obtížnost určuje **nejtěžší potřebná technika** (její cena `cost` v `TECHNIQUES`, rozmezí
-`COST_RANGE` v `rating.ts`), u nižších úrovní navíc počet zadaných čísel. Stupnice je sladěná
-s běžnou praxí (Sudoku of the Day, HoDoKu, SudokuWiki): žádná úroveň nevyžaduje zkoušení.
+`COST_RANGE` v `rating.ts`) a počet zadaných čísel. Stupnice je záměrně mírnější než u běžných
+aplikací (podle zpětné vazby z hraní) a žádná úroveň nevyžaduje zkoušení.
 
 | Obtížnost (klasické) | Nejtěžší potřebná technika | Zadaných čísel |
 |---|---|---|
-| Snadná | skrytá jednička | 38–44 |
-| Střední | jediný kandidát, ukazující skupiny, redukce blok–řada | 30–34 |
-| Těžká | + nahé/skryté dvojice (aspoň ukazující skupina) | 27–31 |
-| Expert | trojice, čtveřice, X-Wing | minimální (~27) |
-| Ďábelská | XY-Wing, XYZ-Wing, Swordfish, barvení, Jellyfish | minimální (~27) |
+| Snadná | skrytá jednička | 44–50 |
+| Střední | skrytá jednička, nejvýš jediný kandidát | 36–40 |
+| Těžká | jediný kandidát, ukazující skupiny, redukce blok–řada | 30–34 |
+| Expert | + nahé/skryté dvojice (aspoň ukazující skupina) | 27–31 |
+| Ďábelská | trojice, čtveřice, X-Wing | minimální (~27) |
 
-Killer:
-| Obtížnost | Velikost klecí | Předvyplněno | Nejtěžší potřebná technika |
-|---|---|---|---|
-| Snadná | 1–3 | 0–10 | kombinace klecí |
-| Střední | 2–4 | 0–5 | + ukazující skupiny, nahé dvojice, klec a jednotka |
-| Těžká | 2–5 | 0 | pravidlo 45, skryté dvojice |
-| Expert | 2–5, víc velkých klecí | 0 | pravidlo 45 přes více řad, trojice, X-Wing |
+U killeru rozhoduje hlavně **množství vylučování**. Generátor proto hlídá `longestRun`, nejdelší řadu
+vylučovacích kroků mezi dvěma doplněnými čísly. Když je moc dlouhá, prozradí číslo, které by se našlo
+až po ní (`KILLER_PROFILES` v `killerGenerator.ts`).
+
+| Obtížnost (killer) | Velikost klecí | Předvyplněno (nejvýš) | Nejdelší řada vylučování | Nejtěžší potřebná technika |
+|---|---|---|---|---|
+| Snadná | 2–3 | 22–26 (34) | 2 | kombinace klecí |
+| Střední | 2–3 | 13–17 (26) | 4 | + ukazující skupiny |
+| Těžká | 2–4 | 6–9 (18) | 8 | + nahé dvojice, klec a jednotka |
+| Expert | 2–4 | 0–3 (12) | 14 | pravidlo 45, skryté dvojice |
 
 Přehled skutečně generovaných hádanek vypíše `npx tsx scripts/difficulty-report.ts`.
 
@@ -142,7 +145,7 @@ Přehled skutečně generovaných hádanek vypíše `npx tsx scripts/difficulty-
 1. Plné řešení.
 2. Rozdělení na souvislé klece: náhodný „růst“ klecí z neobsazených buněk do sousedů (4-okolí), velikost dle rozdělení podle obtížnosti, v kleci se číslice nesmí opakovat.
 3. Součty → `countSolutions(prázdná mřížka + klece, limit 2)`.
-4. Není-li jednoznačná: najdi dvě řešení, buňku, kde se liší → rozděl/slij klec obsahující tuto buňku (případně u Snadné přidej zadané číslo), opakuj (max N iterací, pak nový pokus).
+4. Není-li jednoznačná: najdi dvě řešení, buňku, kde se liší → rozděl/slij klec obsahující tuto buňku (případně přidej zadané číslo), opakuj (max N iterací, pak nový pokus).
 5. Ohodnocení logickým řešičem s technikami klecí; nesedí → nový pokus.
 6. Expert: záloha z banky + transformace (u killeru jen permutace, které zachovávají klece: transpozice, zrcadlení, rotace, a přejmenování číslic **nelze** – změnilo by součty; proto banka killer-expert obsahuje víc položek, ~200).
 
