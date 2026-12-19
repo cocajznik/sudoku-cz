@@ -1,13 +1,13 @@
 import { IS_PEER, UNITS, bit } from '../grid';
 import type { Step } from '../types';
-import { collectEliminations, makeStep, type LogicState } from './state';
+import { collectEliminations, makeStep, type Accept, type LogicState } from './state';
 
 /**
  * Jednoduché barvení: pro jednu číslici spojí buňky přes silné vazby (jednotka se dvěma pozicemi)
  * a obarví je dvěma barvami. Pravidlo 2: dvě buňky stejné barvy se vidí → celá barva je nepravdivá.
  * Pravidlo 4: buňka mimo řetězec vidí obě barvy → číslici v ní lze vyloučit.
  */
-export function simpleColoring(s: LogicState): Step | null {
+export function simpleColoring(s: LogicState, accept?: Accept): Step | null {
   for (let d = 1; d <= 9; d++) {
     const b = bit(d);
     const adj = new Map<number, number[]>();
@@ -50,14 +50,16 @@ export function simpleColoring(s: LogicState): Step | null {
             }
         if (clash) {
           const elims = collectEliminations(s, grp, b);
-          if (elims.length)
-            return makeStep(
+          if (elims.length) {
+            const step = makeStep(
               'simple-coloring',
               `Barvení číslice ${d}: dvě buňky stejné barvy se navzájem vidí, takže tato barva nemůže být pravdivá. ` +
                 `Číslici ${d} lze vyloučit ze všech buněk této barvy.`,
               comp,
               elims,
             );
+            if (!accept || accept(step)) return step;
+          }
         }
       }
       // Pravidlo 4
@@ -67,14 +69,16 @@ export function simpleColoring(s: LogicState): Step | null {
         if (groups[0].some((x) => IS_PEER[i][x]) && groups[1].some((x) => IS_PEER[i][x])) targets.push(i);
       }
       const elims = collectEliminations(s, targets, b);
-      if (elims.length)
-        return makeStep(
+      if (elims.length) {
+        const step = makeStep(
           'simple-coloring',
           `Barvení číslice ${d}: řetězec silných vazeb má dvě barvy a jedna z nich je pravdivá. ` +
             `Buňky, které vidí obě barvy, nemohou obsahovat ${d}.`,
           comp,
           elims,
         );
+        if (!accept || accept(step)) return step;
+      }
     }
   }
   return null;

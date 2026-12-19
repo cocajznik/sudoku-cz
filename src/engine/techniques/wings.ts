@@ -1,13 +1,13 @@
 import { IS_PEER, POPCOUNT, cellName, digitList, lowestDigit } from '../grid';
 import type { Step } from '../types';
-import { collectEliminations, makeStep, type LogicState } from './state';
+import { collectEliminations, makeStep, type Accept, type LogicState } from './state';
 
 function seesAll(cell: number, others: number[]): boolean {
   return others.every((o) => o !== cell && IS_PEER[cell][o]);
 }
 
 /** XY-Wing: pivot {x,y}, křídla {x,z} a {y,z} → z nemůže být v buňkách, které vidí obě křídla. */
-export function xyWing(s: LogicState): Step | null {
+export function xyWing(s: LogicState, accept?: Accept): Step | null {
   for (let pivot = 0; pivot < 81; pivot++) {
     const pm = s.cand[pivot];
     if (s.grid[pivot] || POPCOUNT[pm] !== 2) continue;
@@ -34,7 +34,7 @@ export function xyWing(s: LogicState): Step | null {
         const elims = collectEliminations(s, targets, z1);
         if (elims.length) {
           const z = lowestDigit(z1);
-          return makeStep(
+          const step = makeStep(
             'xy-wing',
             `XY-Wing: střed ${cellName(pivot)} {${digitList(pm)}} a křídla ${cellName(w1)} {${digitList(m1)}}, ` +
               `${cellName(w2)} {${digitList(m2)}}. Jedno z křídel musí obsahovat ${z}, ` +
@@ -42,6 +42,7 @@ export function xyWing(s: LogicState): Step | null {
             [pivot, w1, w2],
             elims,
           );
+          if (!accept || accept(step)) return step;
         }
       }
     }
@@ -50,7 +51,7 @@ export function xyWing(s: LogicState): Step | null {
 }
 
 /** XYZ-Wing: pivot {x,y,z}, křídla {x,z} a {y,z} → z nemůže být v buňkách, které vidí všechny tři. */
-export function xyzWing(s: LogicState): Step | null {
+export function xyzWing(s: LogicState, accept?: Accept): Step | null {
   for (let pivot = 0; pivot < 81; pivot++) {
     const pm = s.cand[pivot];
     if (s.grid[pivot] || POPCOUNT[pm] !== 3) continue;
@@ -73,7 +74,7 @@ export function xyzWing(s: LogicState): Step | null {
         for (let i = 0; i < 81; i++) if (seesAll(i, [pivot, w1, w2])) targets.push(i);
         const elims = collectEliminations(s, targets, z);
         if (elims.length) {
-          return makeStep(
+          const step = makeStep(
             'xyz-wing',
             `XYZ-Wing: střed ${cellName(pivot)} {${digitList(pm)}} a křídla ${cellName(w1)}, ${cellName(w2)}. ` +
               `Číslice ${lowestDigit(z)} musí být v jedné z těchto tří buněk, ` +
@@ -81,6 +82,7 @@ export function xyzWing(s: LogicState): Step | null {
             [pivot, w1, w2],
             elims,
           );
+          if (!accept || accept(step)) return step;
         }
       }
     }

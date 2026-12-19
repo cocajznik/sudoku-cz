@@ -1,7 +1,7 @@
 import { POPCOUNT, UNITS, UNITS_OF, bit, cellName, digitsOf, unitName } from '../grid';
 import { COMBOS, restrictSum } from '../killer';
 import type { Cage, Elimination, Step } from '../types';
-import { collectEliminations, makeStep, mustDiffer, type LogicState } from './state';
+import { collectEliminations, makeStep, mustDiffer, type Accept, type LogicState } from './state';
 
 interface CageView {
   cage: Cage;
@@ -41,7 +41,7 @@ function comboText(n: number, sum: number, placed: number, union: number): strin
 const always = (): boolean => true;
 
 /** Kombinace klece: číslice, které nepatří do žádné proveditelné kombinace, se vyloučí. */
-export function cageCombination(s: LogicState): Step | null {
+export function cageCombination(s: LogicState, accept?: Accept): Step | null {
   if (!s.cages) return null;
   for (const cage of s.cages) {
     const v = cageView(s, cage);
@@ -52,7 +52,7 @@ export function cageCombination(s: LogicState): Step | null {
     if (!elims.length) continue;
     let union = 0;
     for (const m of res) union |= m;
-    return makeStep(
+    const step = makeStep(
       'cage-combination',
       `Klec se součtem ${cage.sum} (${cage.cells.length} ${cellsWord(cage.cells.length)}): ` +
         `zbývající buňky musí dát součet ${v.rem}.` +
@@ -61,12 +61,13 @@ export function cageCombination(s: LogicState): Step | null {
       cage.cells,
       elims,
     );
+    if (!accept || accept(step)) return step;
   }
   return null;
 }
 
 /** Interakce klece a jednotky. */
-export function cageUnit(s: LogicState): Step | null {
+export function cageUnit(s: LogicState, accept?: Accept): Step | null {
   if (!s.cages) return null;
   // (a) Číslice v jednotce může být jen v buňkách jedné klece → klec ji musí obsahovat.
   for (let u = 0; u < 27; u++) {
@@ -86,13 +87,14 @@ export function cageUnit(s: LogicState): Step | null {
       if (!res) continue;
       const elims = eliminationsFromMasks(s, v.empties, res);
       if (elims.length) {
-        return makeStep(
+        const step = makeStep(
           'cage-unit',
           `V ${unitName(u)} může být číslice ${d} jen v buňkách klece se součtem ${cage.sum}, ` +
             `takže tato klec musí číslici ${d} obsahovat. Kombinace bez ${d} odpadají.`,
           [...new Set([...pos, ...cage.cells])],
           elims,
         );
+        if (!accept || accept(step)) return step;
       }
     }
   }
@@ -115,13 +117,14 @@ export function cageUnit(s: LogicState): Step | null {
         const targets = UNITS[u].filter((c) => !cage.cells.includes(c));
         const elims = collectEliminations(s, targets, bit(d));
         if (elims.length) {
-          return makeStep(
+          const step = makeStep(
             'cage-unit',
             `Klec se součtem ${cage.sum} musí obsahovat číslici ${d} (je ve všech možných kombinacích) ` +
               `a v kleci může ležet jen v ${unitName(u)}. Jinde v ${unitName(u)} proto ${d} být nemůže.`,
             [...cage.cells],
             elims,
           );
+          if (!accept || accept(step)) return step;
         }
       }
     }
@@ -158,7 +161,7 @@ function cellsWord(n: number): string {
 /** Pravidlo 45 (innies/outies) pro jednotlivé jednotky, nebo pro skupiny 2–3 řádků/sloupců. */
 export function rule45(multi: boolean) {
   const regions = multi ? REGIONS_MULTI : REGIONS_SINGLE;
-  return (s: LogicState): Step | null => {
+  return (s: LogicState, accept?: Accept): Step | null => {
     if (!s.cages) return null;
     const cages = s.cages;
     for (const region of regions) {
@@ -202,7 +205,8 @@ export function rule45(multi: boolean) {
             ? `Klece ležící celé uvnitř dávají ${sIn}, takže buňky ${cells.map(cellName).join(', ')} mají součet ${target}.`
             : `Klece zasahující do této oblasti mají součet ${sIn + sPartial}, takže buňky ${where} ` +
               `(${cells.map(cellName).join(', ')}) mají součet ${target}.`);
-        return makeStep(multi ? 'rule-of-45-multi' : 'rule-of-45', explanation, cells, elims, placements);
+        const step = makeStep(multi ? 'rule-of-45-multi' : 'rule-of-45', explanation, cells, elims, placements);
+        if (!accept || accept(step)) return step;
       }
     }
     return null;

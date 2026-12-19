@@ -1,11 +1,11 @@
 import { POPCOUNT, UNITS, bit, cellName, lowestDigit, unitName } from '../grid';
 import type { Step } from '../types';
-import { makeStep, type LogicState } from './state';
+import { makeStep, type Accept, type LogicState } from './state';
 
 /** Bloky jako první – tak je hledá i člověk. */
 const UNIT_ORDER = [...Array(9).keys()].map((k) => 18 + k).concat([...Array(18).keys()]);
 
-export function hiddenSingle(s: LogicState): Step | null {
+export function hiddenSingle(s: LogicState, accept?: Accept): Step | null {
   for (const u of UNIT_ORDER) {
     const unit = UNITS[u];
     let placed = 0;
@@ -22,30 +22,32 @@ export function hiddenSingle(s: LogicState): Step | null {
         }
       }
       if (n === 1) {
-        return makeStep(
+        const step = makeStep(
           'hidden-single',
           `V ${unitName(u)} může být číslice ${d} jen v buňce ${cellName(pos)}.`,
           unit,
           [],
           [{ cell: pos, digit: d }],
         );
+        if (!accept || accept(step)) return step;
       }
     }
   }
   return null;
 }
 
-export function nakedSingle(s: LogicState): Step | null {
+export function nakedSingle(s: LogicState, accept?: Accept): Step | null {
   for (let i = 0; i < 81; i++) {
     if (s.grid[i] || POPCOUNT[s.cand[i]] !== 1) continue;
     const d = lowestDigit(s.cand[i]);
-    return makeStep(
+    const step = makeStep(
       'naked-single',
       `Do buňky ${cellName(i)} lze vepsat jen číslici ${d} – ostatní číslice jsou už vyloučené.`,
       [i, ...s.peers[i].filter((p) => s.grid[p])],
       [],
       [{ cell: i, digit: d }],
     );
+    if (!accept || accept(step)) return step;
   }
   return null;
 }

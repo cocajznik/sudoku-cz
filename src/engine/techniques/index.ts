@@ -4,7 +4,7 @@ import { simpleColoring } from './chains';
 import { fish } from './fish';
 import { boxLine, pointing } from './intersections';
 import { hiddenSingle, nakedSingle } from './singles';
-import type { LogicState } from './state';
+import type { Accept, LogicState } from './state';
 import { hiddenSubset, nakedSubset } from './subsets';
 import { xyWing, xyzWing } from './wings';
 
@@ -15,7 +15,8 @@ export interface Technique {
   /** Body za první použití (každé další za polovinu). */
   cost: number;
   killerOnly?: boolean;
-  find(s: LogicState): Step | null;
+  /** `accept` umožní přeskočit nálezy, které volající nechce (jinak se vrátí první). */
+  find(s: LogicState, accept?: Accept): Step | null;
 }
 
 /** Seřazeno podle náročnosti – logický řešič vždy použije první techniku, která něco najde. */

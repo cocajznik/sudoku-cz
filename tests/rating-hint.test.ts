@@ -5,7 +5,8 @@ import { findHint } from '../src/engine/hint';
 import { generateKiller } from '../src/engine/killerGenerator';
 import { fitsDifficulty, logicSolve, ratePuzzle } from '../src/engine/rating';
 import { solve } from '../src/engine/solver';
-import type { Puzzle } from '../src/engine/types';
+import { TECHNIQUE_BY_ID, applyStep, createLogicState } from '../src/engine/techniques';
+import type { Puzzle, Step } from '../src/engine/types';
 import { EASTER_MONSTER, EASY, EASY_SOLUTION } from './fixtures';
 
 describe('hodnocení obtížnosti', () => {
@@ -85,5 +86,39 @@ describe('nápověda', () => {
     if (h.type !== 'step') return;
     const pl = h.step.placements[0];
     expect(pl.digit).toBe(Number(k.solution[pl.cell]));
+  });
+
+  it('v postupu nechá jen kroky nutné pro dané číslo', () => {
+    const k = generateKiller('medium', { seed: 8, timeBudgetMs: 30_000 })!;
+    const values = parseGrid(k.givens);
+    for (let n = 0; n < 15; n++) {
+      const h = findHint(k, values);
+      if (h.type !== 'step') break;
+      const final = h.step.placements[0];
+      const steps = h.prerequisites.map((x) => x.step);
+      const reaches = (list: Step[]) => {
+        const s = createLogicState(values, k.cages);
+        for (const old of list) {
+          const found = TECHNIQUE_BY_ID[old.technique].find(
+            s,
+            (x) =>
+              x.focusCells.join() === old.focusCells.join() &&
+              x.eliminations.some((a) => old.eliminations.some((b) => a.cell === b.cell && a.digits & b.digits)),
+          );
+          if (!found) return false;
+          applyStep(s, found);
+        }
+        return !!TECHNIQUE_BY_ID[h.step.technique].find(s, (x) =>
+          x.placements.some((q) => q.cell === final.cell && q.digit === final.digit),
+        );
+      };
+      expect(reaches(steps)).toBe(true);
+      steps.forEach((_, i) => expect(reaches(steps.filter((_, j) => j !== i))).toBe(false));
+      // Žádný krok nesmí vyloučit správné číslo.
+      for (const st of steps)
+        for (const e of st.eliminations) expect(e.digits & (1 << (Number(k.solution[e.cell]) - 1))).toBe(0);
+      expect(final.digit).toBe(Number(k.solution[final.cell]));
+      values[final.cell] = final.digit;
+    }
   });
 });

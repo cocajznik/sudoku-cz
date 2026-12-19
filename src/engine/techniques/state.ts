@@ -11,6 +11,9 @@ export interface LogicState {
   peers: number[][];
 }
 
+/** Filtr nálezů techniky: false = hledat dál. */
+export type Accept = (step: Step) => boolean;
+
 export function createLogicState(values: ArrayLike<number>, cages?: Cage[]): LogicState {
   const grid = new Uint8Array(81);
   const cand = new Uint16Array(81);

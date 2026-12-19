@@ -1,6 +1,6 @@
 import { POPCOUNT, cellName, parseGrid } from './grid';
-import { findNextStep, techniqueName } from './techniques';
-import { applyStep, createLogicState } from './techniques/state';
+import { TECHNIQUE_BY_ID, findNextStep, techniqueName } from './techniques';
+import { applyStep, cloneState, createLogicState, type LogicState } from './techniques/state';
 import type { Puzzle, Step } from './types';
 
 export type Hint =
@@ -10,11 +10,62 @@ export type Hint =
       step: Step;
       techniqueName: string;
       tier: number;
-      /** Kroky (eliminace kandidátů), které musí předcházet nalezení čísla. */
+      /** Jen ty kroky (eliminace kandidátů), bez kterých by číslo nevyšlo. */
       prerequisites: { step: Step; techniqueName: string; tier: number }[];
     }
   | { type: 'reveal'; cell: number; digit: number; explanation: string }
   | { type: 'solved' };
+
+interface Chain {
+  steps: Step[];
+  final: Step;
+}
+
+const sameCells = (a: number[], b: number[]): boolean => a.length === b.length && a.every((c, i) => c === b[i]);
+
+/** Tatáž úvaha: stejné buňky a aspoň jedna společná eliminace. */
+function sameIdea(a: Step, b: Step): boolean {
+  return (
+    sameCells(a.focusCells, b.focusCells) &&
+    a.eliminations.some((x) => b.eliminations.some((y) => x.cell === y.cell && x.digits & y.digits))
+  );
+}
+
+/**
+ * Přehraje kroky od daného stavu. Každý krok technika hledá znovu, takže vysvětlení i eliminace
+ * odpovídají skutečným kandidátům. Vrací null, když některý krok (nebo závěr) už neplatí.
+ */
+function replay(from: LogicState, steps: Step[], final: Step): Chain | null {
+  const s = cloneState(from);
+  const out: Step[] = [];
+  for (const old of steps) {
+    const step = TECHNIQUE_BY_ID[old.technique].find(s, (x) => sameIdea(x, old));
+    if (!step) return null;
+    out.push(step);
+    applyStep(s, step);
+  }
+  const { cell, digit } = final.placements[0];
+  const end = TECHNIQUE_BY_ID[final.technique].find(s, (x) =>
+    x.placements.some((p) => p.cell === cell && p.digit === digit),
+  );
+  return end && { steps: out, final: end };
+}
+
+/** Vynechá kroky, bez kterých závěr platí taky. Po výsledku už nejde odebrat žádný jednotlivý krok. */
+function pruneChain(start: LogicState, steps: Step[], final: Step): Chain {
+  let chain: Chain = { steps, final };
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let i = chain.steps.length - 1; i >= 0; i--) {
+      const shorter = replay(start, chain.steps.filter((_, k) => k !== i), chain.final);
+      if (shorter) {
+        chain = shorter;
+        changed = true;
+      }
+    }
+  }
+  return chain;
+}
 
 /**
  * Najde další logický krok z aktuálního stavu hráče.
@@ -42,24 +93,26 @@ export function findHint(puzzle: Puzzle, values: string | ArrayLike<number>, sel
   if (!empty) return { type: 'solved' };
 
   const s = createLogicState(v, puzzle.cages);
-  const prerequisites: { step: Step; techniqueName: string; tier: number }[] = [];
+  const start = cloneState(s);
+  const before: Step[] = [];
   for (let guard = 0; guard < 300; guard++) {
     const next = findNextStep(s);
     if (!next) break;
     if (next.step.placements.length) {
+      const chain = pruneChain(start, before, next.step);
       return {
         type: 'step',
-        step: next.step,
+        step: chain.final,
         techniqueName: next.technique.name,
         tier: next.technique.tier,
-        prerequisites,
+        prerequisites: chain.steps.map((step) => ({
+          step,
+          techniqueName: techniqueName(step.technique),
+          tier: TECHNIQUE_BY_ID[step.technique].tier,
+        })),
       };
     }
-    prerequisites.push({
-      step: next.step,
-      techniqueName: techniqueName(next.technique.id),
-      tier: next.technique.tier,
-    });
+    before.push(next.step);
     applyStep(s, next.step);
   }
   // Logika nestačí → odhalit buňku (vybranou, jinak tu s nejméně kandidáty).
